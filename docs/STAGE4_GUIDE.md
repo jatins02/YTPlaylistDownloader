@@ -26,10 +26,15 @@ leave the Stage 3 audio adapter, drafts and key settings usable.
 5. Review the displayed names, original titles, needs-review flags, independent
    naming/artwork errors and verified cover thumbnails. Without a key, audio
    remains ready and the missing-key warning stays visible.
-6. Use **Prepare / retry names and covers** after correcting a key, waiting out
+6. On a prepared playlist, **Save key and retry naming** securely saves the key
+   and explicitly retries enrichment once. Saving a key from home makes no request.
+   Alternatively use **Prepare / retry names and covers** after waiting out
    quota errors or restoring connectivity. Accepted peers are retained. Changed
    cover bytes are verified and rebuilt on explicit retry without repeating
-   accepted naming.
+   accepted naming. Formatted names lead review cards; original titles remain
+   visible. A naming summary exposes safe failures and completion/uncertainty.
+   Human overrides stay authoritative; **Use AI suggestion** copies a cached,
+   validated result into the editor and requires explicit Save before applying it.
 
 **Naming settings** selects the Groq model and public artwork contact. The
 default is `openai/gpt-oss-120b`, with the public project URL in the identifying

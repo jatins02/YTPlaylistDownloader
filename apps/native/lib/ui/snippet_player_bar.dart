@@ -27,8 +27,11 @@ class _SnippetPlayerBarState extends State<SnippetPlayerBar> {
           total = player.duration.inMilliseconds.toDouble();
       return SafeArea(
         top: false,
-        child: Material(
-          color: Colors.white,
+        child: DecoratedBox(
+          decoration: const BoxDecoration(
+            color: Colors.white,
+            border: Border(top: BorderSide(color: cobalt, width: 3)),
+          ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             child: Column(

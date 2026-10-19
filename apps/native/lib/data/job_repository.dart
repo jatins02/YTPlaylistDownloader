@@ -87,6 +87,11 @@ final class JobRepository implements DraftStore {
             jsonDecode(row['original_metadata']! as String)
                 as Map<String, Object?>,
           ),
+    suggestion: row['suggestion'] == null
+        ? null
+        : SongMetadata.fromJson(
+            jsonDecode(row['suggestion'] as String) as Map<String, Object?>,
+          ),
     overrides: (jsonDecode(row['overrides']! as String) as List<Object?>)
         .map((name) => MetadataField.values.byName(name as String))
         .toSet(),

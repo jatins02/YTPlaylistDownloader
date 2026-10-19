@@ -99,6 +99,14 @@ void main() {
           int position, {
           bool rename = false,
         }) async {
+          final play = find.byKey(Key('review-play-$position'));
+          await tester.scrollUntilVisible(
+            play,
+            200,
+            scrollable: find.byType(Scrollable).first,
+          );
+          await tester.ensureVisible(play);
+          await tester.pumpAndSettle();
           final scope = tools.scope(),
               output = File('${root.path}/capture-${track.id}.pcm');
           final recording = scope.run(
@@ -131,10 +139,7 @@ void main() {
           );
           try {
             await Future<void>.delayed(const Duration(milliseconds: 300));
-            await tester.ensureVisible(
-              find.byKey(Key('review-play-$position')),
-            );
-            await tester.tap(find.byKey(Key('review-play-$position')));
+            await tester.tap(play);
             final deadline = DateTime.now().add(const Duration(seconds: 10));
             while (controller.player.loading &&
                 DateTime.now().isBefore(deadline)) {

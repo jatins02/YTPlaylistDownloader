@@ -120,6 +120,26 @@ class _ReviewEditorState extends State<ReviewEditor> {
     needsReview: !reviewed || names(artists.text).isEmpty,
   );
 
+  void useSuggestion() {
+    final suggestion = session.initial.suggestion;
+    if (busy || suggestion == null) return;
+    for (final field in fields) {
+      field.removeListener(changed);
+    }
+    title.text = suggestion.title;
+    artists.text = suggestion.artists.join('\n');
+    features.text = suggestion.featuredArtists.join('\n');
+    version.text = suggestion.version ?? '';
+    album.text = suggestion.album ?? '';
+    for (final field in fields) {
+      field.addListener(changed);
+    }
+    setState(() {
+      reviewed = !suggestion.needsReview;
+      failure = null;
+    });
+  }
+
   Future<void> save() async {
     if (busy) return;
     setState(() {
@@ -237,6 +257,26 @@ class _ReviewEditorState extends State<ReviewEditor> {
                 const Text(
                   'Save applies your changes on this device. Cancel keeps the previous version.',
                 ),
+                if (session.initial.suggestion != null) ...[
+                  const SizedBox(height: 12),
+                  const Text(
+                    'AI suggestion',
+                    style: TextStyle(fontWeight: FontWeight.w600),
+                  ),
+                  SelectableText(
+                    session.initial.suggestion!.displayName,
+                    key: const Key('ai-name-suggestion'),
+                  ),
+                  const Text(
+                    'Your saved edits stay unchanged until you choose a suggestion and Save changes.',
+                  ),
+                  OutlinedButton.icon(
+                    key: const Key('use-ai-suggestion'),
+                    onPressed: busy ? null : useSuggestion,
+                    icon: const Icon(Icons.auto_awesome_outlined),
+                    label: const Text('Use AI suggestion'),
+                  ),
+                ],
                 const SizedBox(height: 16),
                 for (final field in [
                   (title, 'Song name', 'review-title', 500),

@@ -62,7 +62,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
               ? const SizedBox.shrink()
               : SnippetPlayerBar(controller: state),
         ),
-        appBar: AppBar(
+        appBar: WorkspaceAppBar(
           actions: [
             if (widget.onKeySettings != null)
               IconButton(
@@ -101,6 +101,14 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                     ] else
                       const WorkspaceProgress(label: 'Loading this playlist')
                   else ...[
+                    WorkspaceJourney(
+                      current:
+                          job.phase == JobPhase.exporting ||
+                              job.phase == JobPhase.exportReady
+                          ? 2
+                          : 1,
+                    ),
+                    const SizedBox(height: 20),
                     WorkspaceHeading(
                       switch (job.phase) {
                         JobPhase.reviewReady => 'Review your tracks',
@@ -114,7 +122,7 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                     WorkspaceNotice(
                       icon: Icons.info_outline,
                       title: state.capability?.canAcquire == true
-                          ? 'Real Linux media pipeline'
+                          ? 'Ready on this device'
                           : 'Media runtime unavailable',
                       message: state.capability?.canAcquire == true
                           ? state.capability?.canExport == true
@@ -137,6 +145,13 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                         style: const TextStyle(fontWeight: FontWeight.w600),
                       ),
                     ),
+                    if (state.enrichment.isNotEmpty) ...[
+                      const SizedBox(height: 12),
+                      _NamingStatus(
+                        state: state,
+                        onKeySettings: widget.onKeySettings,
+                      ),
+                    ],
                     if (job.failure != null || state.failure != null) ...[
                       const SizedBox(height: 12),
                       WorkspaceNotice(
@@ -199,12 +214,9 @@ class _ProcessingScreenState extends State<ProcessingScreen>
                             state.capability?.canEnrich == true) ...[
                           FilledButton.icon(
                             key: const Key('enrich-tracks'),
-                            onPressed:
-                                state.exportBusy ||
-                                    state.commanding ||
-                                    state.cancelling
-                                ? null
-                                : state.enrich,
+                            onPressed: state.canPrepareNames
+                                ? state.enrich
+                                : null,
                             icon: const Icon(Icons.auto_awesome_outlined),
                             label: const Text(
                               'Prepare / retry names and covers',
@@ -391,10 +403,33 @@ class _EntryCardState extends State<_EntryCard>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            '${entry.position}. ${entry.title}',
-            style: Theme.of(context).textTheme.titleMedium,
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                '${entry.position}.',
+                style: Theme.of(context).textTheme.titleMedium,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: SelectableText(
+                  track?.metadata.displayName ?? entry.title,
+                  key: track == null
+                      ? Key('source-name-${entry.position}')
+                      : Key('metadata-name-${track.id}'),
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+            ],
           ),
+          if (track != null) ...[
+            const SizedBox(height: 6),
+            SelectableText(
+              'YouTube: ${entry.title}',
+              key: Key('original-source-${entry.position}'),
+              style: const TextStyle(color: mutedInk, fontSize: 14),
+            ),
+          ],
           if (state.job?.phase == JobPhase.reviewReady) ...[
             CheckboxListTile(
               contentPadding: EdgeInsets.zero,
@@ -483,17 +518,17 @@ class _EntryCardState extends State<_EntryCard>
               (track.phase == TrackPhase.ready ||
                   track.phase == TrackPhase.enriching)) ...[
             const SizedBox(height: 8),
-            SelectableText(
-              track.metadata.displayName,
-              key: Key('metadata-name-${track.id}'),
-              style: Theme.of(context).textTheme.titleSmall,
-            ),
             Text(
               track.metadata.needsReview
                   ? 'Names need review · original source title retained'
                   : 'Names prepared · original source title retained',
               style: const TextStyle(color: mutedInk),
             ),
+            if (track.suggestion != null && track.overrides.isNotEmpty)
+              const Text(
+                'Manual edits kept. Open Edit track to review the AI suggestion.',
+                style: TextStyle(color: mutedInk),
+              ),
             if (details?.artworkAssetId != null &&
                 state.covers[track.id] != null)
               Padding(
@@ -701,4 +736,71 @@ class _MetadataOptionsState extends State<_MetadataOptions> {
       ),
     ],
   );
+}
+
+class _NamingStatus extends StatelessWidget {
+  const _NamingStatus({required this.state, this.onKeySettings});
+  final ProcessingController state;
+  final Future<void> Function()? onKeySettings;
+  @override
+  Widget build(BuildContext context) {
+    final readyIds = state.tracks
+        .where((t) => t.phase == TrackPhase.ready)
+        .map((t) => t.id)
+        .toSet();
+    if (readyIds.isEmpty) return const SizedBox.shrink();
+    final records = state.enrichment.values.where(
+      (r) => readyIds.contains(r.trackId),
+    );
+    final failures = records
+        .map((r) => r.namingFailure)
+        .whereType<FailureCode>()
+        .toSet();
+    final completed = records
+        .where((r) => r.naming == NamingState.complete)
+        .length;
+    final running = records
+        .where((r) => r.naming == NamingState.running)
+        .length;
+    final uncertain = state.tracks
+        .where((t) => t.phase == TrackPhase.ready && t.metadata.needsReview)
+        .length;
+    final needsKey = failures.any(
+      (f) => [
+        FailureCode.aiCredentialMissing,
+        FailureCode.aiUnauthorized,
+        FailureCode.storageUnavailable,
+      ].contains(f),
+    );
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        WorkspaceNotice(
+          key: const Key('naming-status'),
+          icon: Icons.auto_awesome_outlined,
+          title: running > 0 ? 'Preparing AI names' : 'AI naming',
+          message: [
+            '$completed of ${state.readyCount} ready tracks have processed names.',
+            if (uncertain > 0)
+              '$uncertain tracks keep source titles or uncertain details for review.',
+            for (final failure in failures) enrichmentFailureMessage(failure),
+          ].join('\n'),
+          error: failures.isNotEmpty,
+        ),
+        if (needsKey && onKeySettings != null)
+          TextButton.icon(
+            key: const Key('fix-naming-key'),
+            onPressed:
+                state.exportBusy ||
+                    state.commanding ||
+                    state.editing ||
+                    state.cancelling
+                ? null
+                : onKeySettings,
+            icon: const Icon(Icons.key_outlined),
+            label: const Text('Add or update Groq key'),
+          ),
+      ],
+    );
+  }
 }

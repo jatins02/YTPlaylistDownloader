@@ -6,7 +6,7 @@ The previous hosted-web topology is superseded as the default. See [the decision
 
 ## Target outcome
 
-Playlist import → on-device acquisition/conversion → AI metadata and automatic covers → snippet preview and editable names → final tagged MP3/ZIP save to the device. UI remains professional lavenderblush with white/black accents and responsive layouts.
+Playlist import → on-device acquisition/conversion → AI metadata and automatic covers → snippet preview and editable names → final tagged MP3/ZIP save to the device. UI uses the owner's 2026-10-19 NeuroRoute presentation reference: cobalt blue, silver framing, white work areas and responsive native layouts. This owner-requested visual revision supersedes the earlier lavenderblush baseline; historical stage evidence retains its original scope.
 
 Proposed direction: shared native UI/domain code (Flutter selected for the Stage 1 foundation), platform-specific media adapters, private local files and SQLite state. The Flutter foundation has Linux execution evidence; media adapters remain provisional until their native execution is proven. No hosted worker, cloud database/object store or required user account is part of the zero-budget baseline. AI/source/artwork services still need internet and have quotas. Each user supplies their own AI key; never bundle the owner's .env in a released app.
 

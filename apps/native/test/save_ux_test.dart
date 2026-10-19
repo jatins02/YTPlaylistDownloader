@@ -337,6 +337,13 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
+      await tester.scrollUntilVisible(
+        find.byKey(Key('draft-songs-${job.id}')),
+        200,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.byKey(Key('draft-songs-${job.id}')));
+      await tester.pumpAndSettle();
       expect(find.textContaining('Added '), findsOneWidget);
       expect(find.textContaining('Last activity '), findsOneWidget);
       expect(find.text('YouTube songs: Original source title'), findsOneWidget);

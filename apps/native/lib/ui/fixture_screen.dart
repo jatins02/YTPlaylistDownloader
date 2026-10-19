@@ -73,7 +73,7 @@ class _FixtureScreenState extends State<FixtureScreen>
   Widget build(BuildContext context) => ListenableBuilder(
     listenable: journey,
     builder: (context, _) => Scaffold(
-      appBar: AppBar(
+      appBar: WorkspaceAppBar(
         title: const Text(
           'Playlist workspace',
           maxLines: 1,

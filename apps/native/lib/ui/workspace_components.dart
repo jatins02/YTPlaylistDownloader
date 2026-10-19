@@ -2,6 +2,41 @@ import 'package:flutter/material.dart';
 
 import 'theme.dart';
 
+/// Keeps both automatic back navigation and actions visible on the blue bar.
+class WorkspaceAppBar extends StatelessWidget implements PreferredSizeWidget {
+  const WorkspaceAppBar({super.key, required this.title, this.actions});
+  final Widget title;
+  final List<Widget>? actions;
+  @override
+  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(
+        iconButtonTheme: IconButtonThemeData(
+          style: (theme.iconButtonTheme.style ?? const ButtonStyle()).copyWith(
+            foregroundColor: const WidgetStatePropertyAll(Colors.white),
+            overlayColor: WidgetStateProperty.resolveWith(
+              (states) =>
+                  states.contains(WidgetState.focused) ||
+                      states.contains(WidgetState.hovered)
+                  ? focus
+                  : null,
+            ),
+            side: WidgetStateProperty.resolveWith(
+              (states) => states.contains(WidgetState.focused)
+                  ? const BorderSide(color: Colors.white, width: 2)
+                  : null,
+            ),
+          ),
+        ),
+      ),
+      child: AppBar(title: title, actions: actions),
+    );
+  }
+}
+
 /// Unknown progress stays unknown, including when motion is disabled.
 class WorkspaceProgress extends StatelessWidget {
   const WorkspaceProgress({
@@ -43,16 +78,137 @@ class WorkspaceHeading extends StatelessWidget {
   final String title;
   final String subtitle;
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.start,
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.only(bottom: 16),
+    decoration: const BoxDecoration(
+      border: Border(bottom: BorderSide(color: cobalt, width: 2)),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Semantics(
+          header: true,
+          liveRegion: true,
+          child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+        ),
+        const SizedBox(height: 8),
+        Text(subtitle, style: const TextStyle(color: mutedInk)),
+      ],
+    ),
+  );
+}
+
+/// The reference's window chrome, without decorative imitation controls.
+class WorkspaceWindow extends StatelessWidget {
+  const WorkspaceWindow({
+    super.key,
+    required this.title,
+    required this.icon,
+    required this.child,
+  });
+  final String title;
+  final IconData icon;
+  final Widget child;
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(3),
+    decoration: BoxDecoration(
+      color: silver,
+      border: Border.all(color: controlBorder),
+      boxShadow: const [
+        BoxShadow(color: decorativeBorder, offset: Offset(3, 3)),
+      ],
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        ColoredBox(
+          color: cobalt,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            child: Row(
+              children: [
+                Icon(icon, color: Colors.white, size: 20),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    title,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
+        const SizedBox(height: 3),
+        ColoredBox(
+          color: Colors.white,
+          child: Padding(padding: const EdgeInsets.all(20), child: child),
+        ),
+      ],
+    ),
+  );
+}
+
+class WorkspaceSectionLabel extends StatelessWidget {
+  const WorkspaceSectionLabel(this.label, {super.key, required this.icon});
+  final String label;
+  final IconData icon;
+  @override
+  Widget build(BuildContext context) => Row(
     children: [
-      Semantics(
-        header: true,
-        liveRegion: true,
-        child: Text(title, style: Theme.of(context).textTheme.headlineMedium),
+      Icon(icon, color: cobalt, size: 20),
+      const SizedBox(width: 10),
+      Expanded(
+        child: Text(
+          label,
+          style: const TextStyle(
+            fontSize: 14,
+            fontWeight: FontWeight.w700,
+            letterSpacing: 1,
+            color: focus,
+          ),
+        ),
       ),
-      const SizedBox(height: 8),
-      Text(subtitle, style: const TextStyle(color: mutedInk)),
+    ],
+  );
+}
+
+/// Informational journey, never a shortcut around processing/export gates.
+class WorkspaceJourney extends StatelessWidget {
+  const WorkspaceJourney({super.key, required this.current});
+  final int current;
+  @override
+  Widget build(BuildContext context) => Wrap(
+    spacing: 8,
+    runSpacing: 8,
+    children: [
+      for (final (index, label) in ['Import', 'Review', 'Save'].indexed)
+        Semantics(
+          selected: index == current,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            decoration: BoxDecoration(
+              color: index == current ? cobalt : Colors.white,
+              border: Border.all(
+                color: index == current ? cobalt : decorativeBorder,
+              ),
+            ),
+            child: Text(
+              '0${index + 1} / $label',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w700,
+                color: index == current ? Colors.white : mutedInk,
+              ),
+            ),
+          ),
+        ),
     ],
   );
 }
@@ -86,12 +242,14 @@ class WorkspaceNotice extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: surfaceMuted,
-        borderRadius: BorderRadius.circular(12),
+        border: Border(
+          left: BorderSide(color: error ? errorInk : cobalt, width: 3),
+        ),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Icon(icon, color: error ? errorInk : ink),
+          Icon(icon, color: error ? errorInk : cobalt),
           const SizedBox(width: 12),
           Expanded(
             child: Column(

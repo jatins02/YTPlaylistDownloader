@@ -256,6 +256,7 @@ final class TrackRecord {
     required this.sourceTitle,
     required this.metadata,
     this.originalMetadata,
+    this.suggestion,
     required Set<MetadataField> overrides,
     required this.phase,
     required this.revision,
@@ -272,6 +273,9 @@ final class TrackRecord {
 
   /// Null for legacy rows whose original structured fields were not recorded.
   final SongMetadata? originalMetadata;
+
+  /// Last validated AI result; applying it still requires explicit user Save.
+  final SongMetadata? suggestion;
   final Set<MetadataField> overrides;
   final TrackPhase phase;
   final int revision;

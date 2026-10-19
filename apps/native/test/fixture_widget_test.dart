@@ -489,16 +489,17 @@ void main() {
       for (final text in [ink, mutedInk, errorInk]) {
         for (final surface in [
           Colors.white,
-          blush,
+          workspaceBackground,
           surfaceMuted,
           surfaceHover,
         ]) {
           expect(ratio(text, surface), greaterThanOrEqualTo(4.5));
         }
       }
+      expect(ratio(Colors.white, cobalt), greaterThanOrEqualTo(4.5));
       for (final control in [controlBorder, focus]) {
         expect(ratio(control, Colors.white), greaterThanOrEqualTo(3));
-        expect(ratio(control, blush), greaterThanOrEqualTo(3));
+        expect(ratio(control, workspaceBackground), greaterThanOrEqualTo(3));
       }
     },
   );

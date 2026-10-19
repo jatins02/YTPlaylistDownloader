@@ -62,6 +62,16 @@ final class ProcessingController extends ChangeNotifier {
     notifyListeners();
   }
 
+  bool get canPrepareNames =>
+      !_disposed &&
+      !exportBusy &&
+      !commanding &&
+      !cancelling &&
+      !editing &&
+      job?.phase == JobPhase.reviewReady &&
+      capability?.canEnrich == true &&
+      media is EnrichingMediaPort;
+
   bool get canPlaySnippets =>
       capability?.canPlaySnippets == true &&
       job?.phase == JobPhase.reviewReady &&
@@ -313,6 +323,7 @@ final class ProcessingController extends ChangeNotifier {
 
   Future<void> enrich() async {
     if (_disposed ||
+        exportBusy ||
         commanding ||
         cancelling ||
         editing ||

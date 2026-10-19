@@ -138,6 +138,8 @@ void main() {
         150,
         scrollable: find.byType(Scrollable).first,
       );
+      await tester.ensureVisible(find.byKey(const Key('open-fixture-journey')));
+      await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('open-fixture-journey')));
       await tester.pumpAndSettle();
       expect(find.text('Fictional demo · Stage 2'), findsOneWidget);
@@ -180,7 +182,13 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(tester.takeException(), isNull);
-      await tester.scrollUntilVisible(find.byKey(const Key('save-draft')), 150);
+      await tester.scrollUntilVisible(
+        find.byKey(const Key('save-draft')),
+        150,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.ensureVisible(find.byKey(const Key('save-draft')));
+      await tester.pumpAndSettle();
       expect(find.byKey(const Key('save-draft')), findsOneWidget);
       await tester.tap(find.byTooltip('AI key settings'));
       await tester.pumpAndSettle();

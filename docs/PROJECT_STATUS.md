@@ -19,6 +19,60 @@ Updated: 2026-10-19.
 | 8 — Packaging | In progress; private desktop evaluation route | Standalone Linux runtime/package tooling, integrity manifests, versioned install/rollback and component notices; public distribution, clean-device/phone and Stage 7 gates remain open |
 | 9 — Release | In progress; private evaluation handoff implemented | Verified package handoff, user/key/recovery guide, support matrix and compatibility process; physical owner/device, cross-version and public redistribution gates remain open |
 
+## Presentation theme and visible naming — 2026-10-19
+
+The owner supplied the [NeuroRoute Canva reference](https://www.canva.com/design/DAHWgSesxTY/view).
+Inspected slides 1–4; cobalt `#0054C9`, silver `#CDCDCD`, white panels and pale
+blue `#C2DCFF` inform the revised native theme. The requested visual direction
+supersedes lavenderblush. Import has a framed title bar; shared headings,
+notices, cards, dialogs, buttons, player and fixture journey use consistent
+native tokens. Import/Review/Save markers are informational. Touch targets,
+wrapping, reduced motion and contrasting title-bar focus remain supported.
+No deck artwork, external font dependency, schema or platform gate changed.
+
+A configured live Groq request using `openai/gpt-oss-120b` passed exact stable-ID
+mapping, a known song/artist, preserved Live version and explicit unknown
+identity. The project dotenv was loaded only for this opted-in development check
+and supplied in memory through stdin; no credential was logged or shipped.
+Read-only aggregate inspection of the existing app database found three completed
+AI results, two titles changed from their YouTube sources and two artist fields
+protected by manual overrides. No provider defect was reproduced. Native key
+storage remains the OS vault; a development dotenv does not configure the app.
+
+Formatted names now lead review cards and original titles remain selectable
+underneath. The naming panel exposes completed/uncertain counts and safe errors.
+Saving a key from a prepared playlist explicitly retries enrichment once; home
+key saving and cancelling make no naming request. Cached validated AI suggestions
+are available in the editor, with explicit Use AI suggestion and Save/Cancel.
+Protected human fields, source/asset identities and saved cover choices remain
+under the existing revision/token rules.
+
+Actual verification with the pinned toolchain/runtime:
+
+- Dart formatting checked 101 files unchanged; `flutter analyze --no-pub` has no issues.
+- The complete `flutter test --no-pub --concurrency=1` passed **274 tests**;
+  `.venv-stage0/bin/python -m unittest discover -s tests -q` passed **118 tests**
+  with the pinned codecs and loopback transport enabled.
+- After the final explicit button-font adjustment, **78 affected UI tests** and
+  **7 opt-in rendered layout/preview cases** passed. Six preview cases overlap
+  the regular suite. Real-font contrast, touch targets, 320/390/1440px import,
+  200% text and existing review/editor/landscape/keyboard checks pass. Inspected
+  regenerated phone and desktop images with readable button labels. Synthetic
+  preview capabilities/data are not claims about a physical device.
+- All five Linux native paths passed: foundation, pipeline, enrichment,
+  review/private audio and export. Actual playback verifies distinct 440/880 Hz
+  output, bounded completion and durable edits. Native export verifies full
+  destination MP3/ZIP bytes, receipt/snapshot restart, cancellation and safe
+  cleanup. Scroll-sensitive tests now reveal controls and wait for layout;
+  media assertions were retained. The OS chooser remains injected.
+
+Evidence is local under ignored `dist/interface-naming` and `dist/naming-check`.
+`flutter clean`, offline lockfile-enforced dependency restore and
+`flutter build linux --release --no-pub` passed. The final bundle scan checked
+**18 files**, with no dotenv asset or literal Groq key. Deployment and
+remote publication were not performed. Existing physical-player, manual-picker,
+Windows media and independent phone gates remain open.
+
 ## Save/review usability fixes — 2026-10-19
 
 Implemented the owner's requested pre-deployment changes: default-on export-only

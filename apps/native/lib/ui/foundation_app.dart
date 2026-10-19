@@ -70,8 +70,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
     builder: (context, _) {
       final state = widget.controller;
       return Scaffold(
-        appBar: AppBar(
-          backgroundColor: blush,
+        appBar: WorkspaceAppBar(
           title: const Text(
             'YTPlaylistDownloader',
             maxLines: 1,
@@ -80,7 +79,7 @@ class _DraftsScreenState extends State<DraftsScreen> {
           actions: [
             IconButton(
               tooltip: 'AI key settings',
-              onPressed: () => showWorkspaceDialog<void>(
+              onPressed: () => showWorkspaceDialog<bool>(
                 context: context,
                 builder: (_) => _KeySettings(controller: state),
               ),
@@ -97,51 +96,65 @@ class _DraftsScreenState extends State<DraftsScreen> {
               child: ListView(
                 padding: const EdgeInsets.all(24),
                 children: [
-                  Text(
-                    'Playlist drafts',
-                    style: Theme.of(context).textTheme.headlineMedium
-                        ?.copyWith(fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  const Text(
-                    'Keep playlist links and your personal AI key privately on this device.',
-                  ),
-                  const SizedBox(height: 24),
-                  TextField(
-                    controller: input,
-                    key: const Key('playlist-input'),
-                    decoration: const InputDecoration(
-                      labelText: 'YouTube playlist link',
-                      hintText: 'https://www.youtube.com/playlist?list=…',
-                    ),
-                    autocorrect: false,
-                    enableSuggestions: false,
-                    keyboardType: TextInputType.url,
-                    onSubmitted: state.savingDraft ? null : (_) => _save(),
-                  ),
-                  const SizedBox(height: 12),
-                  Align(
-                    alignment: Alignment.centerLeft,
-                    child: FilledButton.icon(
-                      key: const Key('save-draft'),
-                      onPressed: state.savingDraft ? null : _save,
-                      icon: const Icon(Icons.add),
-                      label: Text(state.savingDraft ? 'Saving…' : 'Save draft'),
-                    ),
-                  ),
-                  if (state.failure != null)
-                    Padding(
-                      padding: const EdgeInsets.only(top: 12),
-                      child: Semantics(
-                        liveRegion: true,
-                        child: Text(
-                          state.failure!.message,
-                          style: TextStyle(
-                            color: Theme.of(context).colorScheme.error,
+                  const WorkspaceJourney(current: 0),
+                  const SizedBox(height: 20),
+                  WorkspaceWindow(
+                    title: '01 / IMPORT PLAYLIST',
+                    icon: Icons.queue_music,
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        const WorkspaceHeading(
+                          'Playlist drafts',
+                          subtitle: 'Your playlist. Your names. Your device.',
+                        ),
+                        const SizedBox(height: 8),
+                        const Text(
+                          'Keep playlist links and your personal AI key privately on this device.',
+                        ),
+                        const SizedBox(height: 24),
+                        TextField(
+                          controller: input,
+                          key: const Key('playlist-input'),
+                          decoration: const InputDecoration(
+                            labelText: 'YouTube playlist link',
+                            hintText: 'https://www.youtube.com/playlist?list=…',
+                          ),
+                          autocorrect: false,
+                          enableSuggestions: false,
+                          keyboardType: TextInputType.url,
+                          onSubmitted: state.savingDraft
+                              ? null
+                              : (_) => _save(),
+                        ),
+                        const SizedBox(height: 12),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: FilledButton.icon(
+                            key: const Key('save-draft'),
+                            onPressed: state.savingDraft ? null : _save,
+                            icon: const Icon(Icons.add),
+                            label: Text(
+                              state.savingDraft ? 'Saving…' : 'Save draft',
+                            ),
                           ),
                         ),
-                      ),
+                        if (state.failure != null)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 12),
+                            child: Semantics(
+                              liveRegion: true,
+                              child: Text(
+                                state.failure!.message,
+                                style: TextStyle(
+                                  color: Theme.of(context).colorScheme.error,
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
+                  ),
                   const SizedBox(height: 24),
                   Text(
                     widget.media == null
@@ -171,6 +184,11 @@ class _DraftsScreenState extends State<DraftsScreen> {
                       ),
                     ),
                   const SizedBox(height: 24),
+                  const WorkspaceSectionLabel(
+                    'SAVED ON THIS DEVICE',
+                    icon: Icons.folder_outlined,
+                  ),
+                  const SizedBox(height: 12),
                   if (state.loading)
                     const Center(
                       child: WorkspaceProgress(label: 'Loading saved drafts'),
@@ -191,11 +209,23 @@ class _DraftsScreenState extends State<DraftsScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                job.title,
-                                style: const TextStyle(
-                                  fontWeight: FontWeight.w600,
-                                ),
+                              Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.library_music_outlined,
+                                    color: cobalt,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Text(
+                                      job.title,
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .titleLarge,
+                                    ),
+                                  ),
+                                ],
                               ),
                               const SizedBox(height: 6),
                               SelectableText(job.sourceUrl),
@@ -225,21 +255,29 @@ class _DraftsScreenState extends State<DraftsScreen> {
                                 OutlinedButton.icon(
                                   key: Key('open-job-${job.id}'),
                                   onPressed: () async {
+                                    final processing = ProcessingController(
+                                      jobId: job.id,
+                                      jobs: state.jobs as JobRepository,
+                                      media: widget.media!,
+                                    );
                                     await Navigator.of(context).push<void>(
                                       MaterialPageRoute(
                                         builder: (_) => ProcessingScreen(
-                                          onKeySettings: () =>
-                                              showWorkspaceDialog<void>(
-                                                context: context,
-                                                builder: (_) => _KeySettings(
-                                                  controller: state,
-                                                ),
-                                              ),
-                                          controller: ProcessingController(
-                                            jobId: job.id,
-                                            jobs: state.jobs as JobRepository,
-                                            media: widget.media!,
-                                          ),
+                                          controller: processing,
+                                          onKeySettings: () async {
+                                            final retry =
+                                                await showWorkspaceDialog<bool>(
+                                                  context: context,
+                                                  builder: (_) => _KeySettings(
+                                                    controller: state,
+                                                    retryNaming: processing
+                                                        .canPrepareNames,
+                                                  ),
+                                                );
+                                            if (retry == true) {
+                                              await processing.enrich();
+                                            }
+                                          },
                                         ),
                                       ),
                                     );
@@ -264,8 +302,9 @@ class _DraftsScreenState extends State<DraftsScreen> {
 }
 
 class _KeySettings extends StatefulWidget {
-  const _KeySettings({required this.controller});
+  const _KeySettings({required this.controller, this.retryNaming = false});
   final DraftsController controller;
+  final bool retryNaming;
   @override
   State<_KeySettings> createState() => _KeySettingsState();
 }
@@ -321,8 +360,10 @@ class _KeySettingsState extends State<_KeySettings> {
                   ),
                 ),
                 const SizedBox(height: 12),
-                const Text(
-                  'The key stays in your device’s secure storage. No account or shared developer key is used.',
+                Text(
+                  widget.retryNaming
+                      ? 'Save securely and retry names for this playlist. Audio and your edits are kept.'
+                      : 'New playlists use this saved key automatically. For an existing playlist, open it and retry names and covers.',
                   style: TextStyle(color: mutedInk),
                 ),
                 if (state.credentialFailure != null)
@@ -359,9 +400,15 @@ class _KeySettingsState extends State<_KeySettings> {
                     final saved = await state.saveKey(keyInput.text);
                     if (!context.mounted || !saved) return;
                     keyInput.clear();
-                    Navigator.pop(context);
+                    Navigator.pop(context, widget.retryNaming);
                   },
-            child: Text(state.savingKey ? 'Saving…' : 'Save key'),
+            child: Text(
+              state.savingKey
+                  ? 'Saving…'
+                  : widget.retryNaming
+                  ? 'Save key and retry naming'
+                  : 'Save key',
+            ),
           ),
         ],
       );

@@ -28,7 +28,7 @@ Initial production capacity targets remain 100 unique tracks, 20 minutes/track a
 
 Store title, primary artists[], featured_artists[], optional album/version and a review flag separately. Render `<song name> - <artist> - <features>.mp3`; omit the last separator when features are empty. Preserve Unicode and meaningful live/remix/slowed/verse-only markers. Unknown artists remain explicit in review (Unknown Artist); the optional export-only `-` placeholder is not an artist identification. Model confidence is not proof.
 
-Export filenames are sanitized, byte-bounded and collision-safe; semantic metadata is not truncated. Example: Moonlit Train - Mira Vale - Jun Park.mp3. Original source titles remain available during review. Editing uses visible fields, live filename preview and explicit Save/Cancel. Pending saves block finalization; errors retain user text; stale revisions do not silently overwrite.
+Export filenames are sanitized, byte-bounded and collision-safe; semantic metadata is not truncated. Example: Moonlit Train - Mira Vale - Jun Park.mp3. Formatted names lead review cards; original source titles remain available underneath. A naming summary exposes processed/uncertain counts and safe failures. Saving a key from a ready playlist offers an explicit naming retry; saving it from home only stores it. Cached AI suggestions can be copied into the editor, but require Save to replace protected manual fields. Editing uses visible fields, live filename preview and explicit Save/Cancel. Pending saves block finalization; errors retain user text; stale revisions do not silently overwrite.
 
 ## Progress and partial failures
 
@@ -44,7 +44,7 @@ Use private per-job temporary storage with bounded retention, cleanup and resour
 
 ## Visual and accessibility requirements
 
-Professional restrained lavenderblush palette, white surfaces and near-black accents. Responsive native layouts across phone/tablet/laptop; visible touch play/edit actions; readable large text; accessible labels/focus; reduced motion. See DESIGN_SYSTEM.md, adapting CSS concepts to native tokens/widgets.
+The owner's 2026-10-19 NeuroRoute presentation supersedes lavenderblush: cobalt blue title bars/headings, silver framing, white work areas and dark text. Responsive native layouts across phone/tablet/laptop; visible touch play/edit actions; readable large text; accessible labels/focus; reduced motion. See DESIGN_SYSTEM.md, adapting CSS concepts to native tokens/widgets.
 
 ## Explicitly unresolved/deferred
 

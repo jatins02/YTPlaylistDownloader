@@ -11,7 +11,7 @@ setup/recovery/maintenance guides. The complete product is still pending actual
 Windows/Android/iPhone media execution and the release acceptance gates listed
 in [Stage 9](docs/STAGE9_GUIDE.md).
 
-Zero budget, independent Android and iPhone use, laptop support, device-only saves, and professional lavenderblush UI. No Mac/iPhone is currently available for testing. Flutter is selected for the foundation; media adapters remain provisional; the former hosted-web plan is superseded. Do not silently replace the phone requirement with a laptop companion.
+Zero budget, independent Android and iPhone use, laptop support, device-only saves, and a responsive cobalt/silver UI inspired by the owner's presentation (see [design system](docs/DESIGN_SYSTEM.md)). No Mac/iPhone is currently available for testing. Flutter is selected for the foundation; media adapters remain provisional; the former hosted-web plan is superseded. Do not silently replace the phone requirement with a laptop companion.
 
 ## Start here
 

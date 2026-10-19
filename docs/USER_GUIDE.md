@@ -37,7 +37,10 @@ Open **AI key settings** from the drafts or playlist screen. Add your own Groq
 key and save it in OS secure storage. Native builds read no `.env` and contain
 no shared developer key. Do not put keys in chat, screenshots, playlist text,
 issue reports or commands. A keyring failure is visible; there is no plaintext
-fallback. Saved drafts remain usable without a key.
+fallback. Saved drafts remain usable without a key. A development `.env` key does
+not configure the native app. For an already prepared playlist, open its key
+settings and choose **Save key and retry naming**. From the drafts screen,
+**Save key** stores the key for future work without making a naming request.
 
 **Naming settings** controls the Groq model ID and public artwork contact.
 The configured default is `openai/gpt-oss-120b`; access depends on your account.
@@ -62,10 +65,15 @@ music library or app account.
 3. Use **Prepare / retry names and covers** if enrichment needs another attempt.
    Check uncertain names and version markers (live, remix, slowed, clip, etc.).
    Missing evidence keeps the source-title/Unknown Artist fallback or a neutral
-   cover; the app does not invent a recording identity.
+   cover; the app does not invent a recording identity. The AI naming panel shows
+   completed/uncertain counts and failures. Formatted names are the main card
+   headings, with the original YouTube titles underneath. Earlier manual edits
+   stay authoritative. To replace them with a stored AI proposal, open **Edit
+   track**, choose **Use AI suggestion**, review the fields and **Save changes**;
+   Cancel leaves the saved metadata untouched.
 4. Listen to the single active preview and edit names, artists, features or
    covers. Snippets are at most 30 seconds; they start at 30 seconds for tracks
-   over a minute and at zero otherwise. Explicit **Save** commits edits;
+   over a minute and at zero otherwise. Explicit **Save changes** commits edits;
    cancellation preserves the previous values. Human choices win over later AI
    responses. Include/exclude deliberately; retry or exclude unavailable audio
    before final preparation. Close any open editor before exporting. You do not need

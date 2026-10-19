@@ -68,6 +68,7 @@ void main() {
         await tester.scrollUntilVisible(
           find.textContaining('Private temporary preparation does not save'),
           200,
+          maxScrolls: 100,
           scrollable: find.byType(Scrollable).first,
         );
         expect(
