@@ -89,5 +89,19 @@ node_modules/
 Thumbs.db
 Desktop.ini
 
+.agents/
+.editorconfig
+.env.stage0.example
+IMPLEMENTATION_PLAN.md
+agent.md
+docs/
+infra/
+packaging/
+requirements-native-runtime.lock
+requirements-stage0.lock
+stage0/
+toolchain.json
+
+
 # Track source, docs, agent skills, plans, dependency lockfiles,
 # .gitignore, .gitattributes and .editorconfig normally.
